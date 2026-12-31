@@ -8,6 +8,10 @@ Educational utilities for exploring LLM model files.
 
 `ggufReader` is a C# Native AOT console application that reads and displays the structure of a GGUF model file. It reports the GGUF version, metadata entries, tensor names, dimensions, tensor types, and offsets.
 
+### f32Reader
+
+`f32Reader` builds on `ggufReader`: it uses the parsed GGUF tensor descriptor to locate and decode one F32 tensor. It prints the tensor shape, element count, and first eight values. F32 is GGML tensor type `0`; quantized tensors such as Q8_0 are rejected rather than misinterpreted.
+
 GGUF is a single-file format for transformer models. It contains:
 
 1. A header with the `GGUF` magic and format version.
@@ -58,6 +62,14 @@ dotnet publish ggufReader/ggufReader.csproj -c Release -r linux-x64 -o /tmp/gguf
 
 The executable is written to `/tmp/ggufReader/ggufReader`.
 
+Publish the F32 tensor reader as a Native AOT executable:
+
+```bash
+dotnet publish f32Reader/f32Reader.csproj -c Release -r linux-x64 -o /tmp/f32Reader
+```
+
+The executable is written to `/tmp/f32Reader/f32Reader`.
+
 ## Run ggufReader
 
 Run with the .NET toolchain:
@@ -77,4 +89,18 @@ Other examples:
 ```bash
 /tmp/ggufReader/ggufReader /var/tmp/EscarpmentLLM-100M-base-F32.gguf
 /tmp/ggufReader/ggufReader /var/tmp/EscarpmentLLM-100M-base-Q8_0.gguf
+```
+
+## Run f32Reader
+
+Pass the GGUF file and the exact tensor name. For example, TinyStories' `output_norm.weight` tensor is stored as F32:
+
+```bash
+dotnet run --project f32Reader/f32Reader.csproj -- /var/tmp/stories15M.gguf output_norm.weight
+```
+
+Or use the Native AOT executable:
+
+```bash
+/tmp/f32Reader/f32Reader /var/tmp/stories15M.gguf output_norm.weight
 ```
